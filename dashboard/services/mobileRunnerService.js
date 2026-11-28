@@ -3,11 +3,12 @@
  * Runs native WDIO/Appium tests as a child process and streams progress over /api/events.
  * Shares the single-run lock with the Playwright runner.
  */
-const { spawn, execFile } = require('child_process');
+const { spawn } = require('child_process');
 const { publish, getActiveRun: getWebRun } = require('./runnerService');
 const { buildArgs, buildEnv, displayCommand } = require('./mobileRunOptions');
 const { collectEvidence, finalizeJunit, findWdioBin } = require('./mobileRunArtifacts');
 const { appendRun } = require('./mobileRunHistory');
+const { createOutputBudget, terminateAndVerifyExit } = require('./processOutputBudget');
 
 const RESULT_PATTERN = /(✓|✖)\s+(.+?)\s*$/;
 const ANSI_PATTERN = /\x1b\[[0-9;]*m/g;
@@ -19,7 +20,7 @@ const logTail = [];
 
 function publicRun(run) {
   if (!run) return null;
-  const { child, lineBuffer, stopRequested, ...rest } = run;
+  const { child, lineBuffer, stopRequested, outputBudget, ...rest } = run;
   return rest;
 }
 
@@ -47,6 +48,7 @@ function consumeLine(run, rawLine) {
 
 function pipe(run, stream, name) {
   stream.on('data', (chunk) => {
+    run.outputBudget?.[name]?.push(chunk);
     const text = chunk.toString();
     logTail.push({ stream: name, text });
     if (logTail.length > MAX_LOG) logTail.shift();
@@ -82,6 +84,7 @@ function startMobileRun(options, root) {
     evidence: [],
     child,
     lineBuffer: { stdout: '', stderr: '' },
+    outputBudget: { stdout: createOutputBudget(), stderr: createOutputBudget() },
     stopRequested: false,
   };
   activeRun = run;
@@ -94,6 +97,7 @@ function startMobileRun(options, root) {
     run.status = run.stopRequested ? 'stopped' : exitCode === 0 ? 'passed' : 'failed';
     run.phase = 'done';
     run.exitCode = exitCode;
+    run.stderrSummary = run.outputBudget.stderr.finalize();
     run.finishedAt = new Date().toISOString();
     run.evidence = collectEvidence(root, run.platform, run.startedAt, run.id);
     finishRecord(root, run);
@@ -125,12 +129,7 @@ function stopMobileRun() {
   activeRun.stopRequested = true;
   activeRun.status = 'stopping';
   emitStatus();
-  const { pid } = activeRun.child;
-  if (process.platform === 'win32' && pid) {
-    execFile('taskkill', ['/pid', String(pid), '/T', '/F'], { windowsHide: true }, () => {});
-  } else {
-    activeRun.child.kill('SIGTERM');
-  }
+  terminateAndVerifyExit(activeRun.child).catch(() => {});
   return true;
 }
 

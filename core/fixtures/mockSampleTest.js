@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
+const { startHarStandin, withHarStandin } = require('./harStandinFixture');
 
 /**
  * Fixture dùng chung: dựng một HTTP server cục bộ phục vụ một trang HTML tĩnh,
@@ -118,4 +119,4 @@ function withMockSample(base, options = {}) {
   });
 }
 
-module.exports = { withMockSample, resolveMockHtml, DEFAULT_MOCK_HTML, DEFAULT_MOCK_RELATIVE_PATH };
+module.exports = { withMockSample, resolveMockHtml, DEFAULT_MOCK_HTML, DEFAULT_MOCK_RELATIVE_PATH, startHarStandin, withHarStandin };

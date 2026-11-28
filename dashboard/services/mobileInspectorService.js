@@ -32,7 +32,9 @@ function createInspectorService(deps = {}) {
     if (current.sessionId) {
       try { await wdCall(current.url, 'DELETE', `/session/${current.sessionId}`, undefined, { timeoutMs, fetchImpl }); } catch (_) {}
     }
-    current.appium?.stop();
+    if (current.appium?.stop) {
+      await Promise.resolve(current.appium.stop()).catch(() => {});
+    }
     publish('mobile_inspector', { active: false, reason });
     return true;
   }
