@@ -97,6 +97,7 @@ function startMobileRun(options, root) {
     run.status = run.stopRequested ? 'stopped' : exitCode === 0 ? 'passed' : 'failed';
     run.phase = 'done';
     run.exitCode = exitCode;
+    run.stdoutSummary = run.outputBudget.stdout.finalize();
     run.stderrSummary = run.outputBudget.stderr.finalize();
     run.finishedAt = new Date().toISOString();
     run.evidence = collectEvidence(root, run.platform, run.startedAt, run.id);

@@ -32,15 +32,17 @@ async function captureA11yScreenshotPair(page, options = {}) {
   const focus = await isActiveFocusInViewport(page);
 
   let ariaSnapshot = null;
+  let ariaSnapshotError = null;
   try {
     ariaSnapshot = await page.locator('body').ariaSnapshot();
-  } catch (_) {
+  } catch (err) {
     ariaSnapshot = null;
+    ariaSnapshotError = String(err && err.message ? err.message : err);
   }
 
   fs.writeFileSync(
     a11yTreePath,
-    `${JSON.stringify({ schemaVersion: 'a11y-pair/1', name: safeName, url: page.url(), viewport: page.viewportSize(), focus, interactive, ariaSnapshot }, null, 2)}\n`,
+    `${JSON.stringify({ schemaVersion: 'a11y-pair/1', name: safeName, url: page.url(), viewport: page.viewportSize(), focus, interactive, ariaSnapshot, ariaSnapshotError }, null, 2)}\n`,
     'utf-8',
   );
   return {
@@ -49,12 +51,18 @@ async function captureA11yScreenshotPair(page, options = {}) {
     focusInViewport: focus.inViewport,
     visibleInteractiveCount: interactive.visibleInteractiveCount,
     violations: interactive.violations,
+    ariaSnapshotError,
   };
+}
+
+function isTimeoutError(err) {
+  return Boolean(err && (err.name === 'TimeoutError' || /timeout/i.test(String(err.message || ''))));
 }
 
 async function captureInteractiveStates(page, targets, outDir) {
   const entries = [];
   for (const target of targets || []) {
+    const timeout = target.timeoutMs ?? 1500;
     const trigger = page.locator(target.triggerSelector).first();
     if ((await trigger.count()) === 0) {
       entries.push({ label: target.label, status: 'missing', reason: `trigger not found: ${target.triggerSelector}` });
@@ -64,12 +72,27 @@ async function captureInteractiveStates(page, targets, outDir) {
       entries.push({ label: target.label, status: 'disabled', reason: `trigger is disabled: ${target.triggerSelector}` });
       continue;
     }
-    await trigger.click();
-    if (target.expectedOpenSelector) {
-      const visible = await page.locator(target.expectedOpenSelector).first().isVisible().catch(() => false);
-      if (!visible) {
-        entries.push({ label: target.label, status: 'not_opened', reason: `expected selector not visible: ${target.expectedOpenSelector}` });
+    try {
+      await trigger.click({ timeout });
+    } catch (err) {
+      if (isTimeoutError(err)) {
+        entries.push({ label: target.label, status: 'timeout', reason: `trigger click timeout: ${target.triggerSelector}` });
         continue;
+      }
+      throw err;
+    }
+    if (target.expectedOpenSelector) {
+      try {
+        await page.locator(target.expectedOpenSelector).first().waitFor({ state: 'visible', timeout });
+      } catch (err) {
+        if (isTimeoutError(err)) {
+          if (target.closeKey) {
+            try { await page.keyboard.press(target.closeKey); } catch (_) {}
+          }
+          entries.push({ label: target.label, status: 'timeout', reason: `expected selector not visible: ${target.expectedOpenSelector}` });
+          continue;
+        }
+        throw err;
       }
     }
     const pair = await captureA11yScreenshotPair(page, { outDir, name: `state-${target.label}` });

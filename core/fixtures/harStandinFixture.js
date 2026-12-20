@@ -4,6 +4,13 @@ const fs = require('node:fs');
 const http = require('node:http');
 
 const SENSITIVE_HEADERS = new Set(['authorization', 'cookie', 'set-cookie', 'x-api-key', 'proxy-authorization']);
+const STRIP_RESPONSE_HEADERS = new Set([
+  'content-length',
+  'content-encoding',
+  'transfer-encoding',
+  'connection',
+  'keep-alive',
+]);
 
 function redactHeaders(raw) {
   const out = {};
@@ -39,7 +46,7 @@ function parseHarFile(harPath) {
     const headers = {};
     for (const h of (res && res.headers) || []) {
       const name = String((h && h.name) || '').toLowerCase();
-      if (!name || name.startsWith(':') || SENSITIVE_HEADERS.has(name) || name === 'content-length') continue;
+      if (!name || name.startsWith(':') || SENSITIVE_HEADERS.has(name) || STRIP_RESPONSE_HEADERS.has(name)) continue;
       headers[name] = String((h && h.value) || '');
     }
     const content = (res && res.content) || {};
@@ -96,7 +103,10 @@ async function startHarStandin(harPath) {
     baseUrl: `http://127.0.0.1:${addr.port}`,
     recordedRequests: () => recorded.slice(),
     unmatchedRequests: () => recorded.filter((r) => !r.matched),
-    close: () => new Promise((resolve, reject) => server.close((err) => (err ? reject(err) : resolve()))),
+    close: () => new Promise((resolve, reject) => {
+      server.close((err) => (err ? reject(err) : resolve()));
+      server.closeAllConnections?.();
+    }),
   };
 }
 

@@ -85,6 +85,26 @@ function isPidAlive(pid) {
   try { process.kill(pid, 0); return true; } catch (_) { return false; }
 }
 
+function waitForChildExit(child, timeoutMs) {
+  if (!child || child.exitCode !== null || child.signalCode !== null) return Promise.resolve(true);
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = (ok) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(t);
+      child.off('close', onDone);
+      child.off('exit', onDone);
+      resolve(ok);
+    };
+    const onDone = () => finish(true);
+    const t = setTimeout(() => finish(false), timeoutMs);
+    t.unref?.();
+    child.once('close', onDone);
+    child.once('exit', onDone);
+  });
+}
+
 /**
  * Terminate a child process tree and wait until its exit is observed (BR-04, AC-04, 0 orphan PID).
  */
@@ -92,13 +112,7 @@ async function terminateAndVerifyExit(child, { timeoutMs = 4000 } = {}) {
   if (!child || !child.pid || child.exitCode !== null || child.signalCode !== null) {
     return { exited: true, orphan: false };
   }
-  const waitClose = new Promise((resolve) => {
-    const done = () => resolve(true);
-    child.once('close', done);
-    child.once('exit', done);
-    const t = setTimeout(() => resolve(false), timeoutMs);
-    t.unref?.();
-  });
+  const waitClose = waitForChildExit(child, timeoutMs);
   if (process.platform === 'win32') {
     await new Promise((r) => execFile('taskkill', ['/pid', String(child.pid), '/T', '/F'], { windowsHide: true }, () => r()));
   } else {
@@ -107,6 +121,7 @@ async function terminateAndVerifyExit(child, { timeoutMs = 4000 } = {}) {
   const closed = await waitClose;
   if (!closed && isPidAlive(child.pid)) {
     try { child.kill('SIGKILL'); } catch (_) {}
+    await waitForChildExit(child, 1000);
   }
   return { exited: !isPidAlive(child.pid), orphan: isPidAlive(child.pid) };
 }

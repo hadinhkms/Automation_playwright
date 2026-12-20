@@ -1,6 +1,7 @@
 # Craft-Anything Pattern Adoption (Automation Studio) — Plan Overview
 
 > **Plan ID:** `PLAN-AUTO-craft-anything-patterns-2026-11-28` · **Baseline Commit:** `3d64eba` · **Cấp độ:** L2  
+> **Trạng thái:** `DONE (Gate 3 R2 PASS · Gate 4 R2 READY_WITH_NOTES — 12/12 scope tests, check:limits 0 warnings)`  
 > **Research Gate:** R1 inline (đối chiếu `storytold/craft-anything` ngày 2026-11-28; áp dụng thực chiến sau Đợt 2B của `Principle_QA`)
 
 ---
@@ -28,5 +29,7 @@ Principle_QA Đợt 2B ──► Phase 1 (HAR Stand-in Fixture + Native Output B
 | IMP-3 | TL | ADOPT | Ghép cặp A11y tree + multi-state vào `core/deep-testing` | Phase 1 / REQ-03 | unit/integration test |
 
 ## 4. Checklist Tổng Thể
-- [ ] Gate 1 — Đạt `master.py plan-check`
-- [ ] Unit + integration tests PASS, mọi file service giữ ≤ 200 dòng
+- [x] Gate 1 — Đạt `master.py plan-check`
+- [x] Unit + integration tests PASS (`12/12` scope tests), mọi file service giữ ≤ 200 dòng (`0` vi phạm vùng vàng 80%)
+- [x] Gate 3 — Code Review độc lập (`Code-Reviewer`: R2 `PASS`)
+- [x] Gate 4 — QA độc lập (`Principal-QA`: R2 `READY_WITH_NOTES`; chờ `UAT-01`)

@@ -85,13 +85,13 @@ function createInspectorService(deps = {}) {
       if (!current.sessionId) throw httpError(502, 'Appium không trả về sessionId.');
     } catch (err) {
       if (session === current) session = null;
-      current.appium?.stop();
+      await Promise.resolve(current.appium?.stop?.()).catch(() => {});
       publish('mobile_inspector', { active: false, reason: 'failed' });
       throw err.status === 502 || err.status === 503 ? httpError(503, err.message) : err;
     }
     if (session !== current) { // stopped while starting (view left)
       try { await wdCall(current.url, 'DELETE', `/session/${current.sessionId}`, undefined, { timeoutMs: 10000, fetchImpl }); } catch (_) {}
-      current.appium?.stop();
+      await Promise.resolve(current.appium?.stop?.()).catch(() => {});
       throw httpError(409, 'Phiên Inspector đã bị đóng trong lúc khởi động.');
     }
     touch();

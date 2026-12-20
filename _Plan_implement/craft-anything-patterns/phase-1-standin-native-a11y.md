@@ -1,6 +1,6 @@
 # Phase 1 — HAR Stand-In Fixture, Native Inspector Output Budget & Deep A11y Capture
 
-> **Parent Plan:** [plan-overview.md](plan-overview.md) · **Status:** `DRAFT`  
+> **Parent Plan:** [plan-overview.md](plan-overview.md) · **Status:** `DONE (Gate 3 R2 PASS · Gate 4 R2 READY_WITH_NOTES)`  
 > **Tác giả Nghiệp vụ:** @ba-agent · **Tác giả Kỹ thuật:** @tl-agent · **Research Gate:** R1 inline  
 > **Cấp độ:** L2
 
@@ -67,13 +67,14 @@
 | `core/fixtures/mockSampleTest.js` | Utils | Sửa | 150 | 126 |
 | `dashboard/services/processOutputBudget.js` | Utils | Tạo | 150 | 90 |
 | `dashboard/services/processOutputBudget.test.js` | Test | Tạo | 800 | 140 |
-| `dashboard/services/mobileInspectorService.js` | Service | Sửa | 200 | 132 |
-| `dashboard/services/mobileRunnerService.js` | Service | Sửa | 200 | 155 |
-| `dashboard/services/mobileInspectorCommands.js` | Utils | Sửa | 150 | 76 |
-| `core/deep-testing/ui-state-a11y-capture.js` | Utils | Tạo | 150 | 135 |
-| `core/deep-testing/ui-state-a11y-capture.test.js` | Test | Tạo | 800 | 150 |
-| `core/deep-testing/ui-responsive-checks.js` | Utils | Sửa | 150 | 90 |
-| `core/deep-testing/index.js` | Utils | Sửa | 150 | 20 |
+| `dashboard/services/mobileInspectorService.js` | Service | Sửa | 200 | 123 |
+| `dashboard/services/mobileRunnerService.js` | Service | Sửa | 200 | 143 |
+| `dashboard/services/mobileInspectorCommands.js` | Utils | Sửa | 150 | 69 |
+| `dashboard/services/mobileAppiumClient.js` | Service | Sửa | 200 | 101 |
+| `core/deep-testing/ui-state-a11y-capture.js` | Utils | Tạo | 150 | 99 |
+| `core/deep-testing/ui-state-a11y-capture.test.js` | Test | Tạo | 800 | 67 |
+| `core/deep-testing/ui-responsive-checks.js` | Utils | Sửa | 150 | 83 |
+| `core/deep-testing/index.js` | Utils | Sửa | 150 | 17 |
 
 ### B3. Contract & Schemas
 - `createOutputBudget({ headBytes = 8192, tailBytes = 16384 })` → `{ push(chunk), finalize() -> { text, truncated, omittedBytes } }`.
@@ -111,17 +112,23 @@
 ---
 
 ## F. Tiêu Chí Ra Phase (Exit Criteria)
-- [ ] `TC-01`–`TC-03` và unit test liên quan đều PASS.
-- [ ] `UAT-01` đạt `UAT ACCEPTED`.
-- [ ] Mọi file mới/sửa đạt chuẩn số dòng `quality-policy.json`.
+- [x] `TC-01`–`TC-04` và integration/regression test R2 (`mobileRunnerService`, `mobileInspectorService`, `ensureLocalAppium` timeout/stop, `withHarStandin`, HAR `content-encoding`/hop-by-hop strip, `captureInteractiveStates` timeout + `closeKey` + `ariaSnapshotError`) đều PASS (`12/12`).
+- [ ] `UAT-01` đạt `UAT ACCEPTED` (chờ QA/PO nghiệm thu độc lập).
+- [x] Mọi file mới/sửa đạt chuẩn số dòng `quality-policy.json` (`0` vi phạm, `0` vùng vàng 80%).
 
 ---
 
 ## H. Nhật Ký Thay Đổi Kế Hoạch (Plan Deviation Requests - PDR)
 | PDR ID | Loại | Nội Dung Plan Gốc | Đề Xuất Thực Tế | Ảnh Hưởng | Trạng Thái |
 |---|:---:|---|---|---|:---:|
+| `PDR-01` | TECH | §B2 chỉ liệt kê `mobileInspectorService.js` cho dọn tiến trình Appium | Bổ sung `dashboard/services/mobileAppiumClient.js` (102 dòng) gọi `terminateAndVerifyExit` trong `ensureLocalAppium` + lưu `exitedEarly` trước khi kill để giữ đúng thông báo timeout (`BR-04`, `AC-04`, `BUG-AUTO-02`) | §B2, `AC-04`, `TC-04` | APPROVED (Gate 3/4 R2) |
+| `PDR-02` | TECH | `captureInteractiveStates` chỉ kiểm `isVisible()` tức thì | Dùng `waitFor`/`click` với `timeout`, gửi `closeKey` an toàn khi timeout, ghi `ariaSnapshotError`, strip hop-by-hop/encoding headers ở HAR, dọn timer + chờ exit sau `SIGKILL`, lưu `stdoutSummary` (`BR-01..04`) | `harStandinFixture.js`, `processOutputBudget.js`, `mobileRunnerService.js`, `ui-state-a11y-capture.js` | APPROVED (Gate 3/4 R2) |
 
 ---
 
 ## I. Bằng Chứng Thực Nghiệm (Evidence Block)
-_(Điền khi thực thi hoàn tất)_
+1. **Exact Command:** `node --test core/fixtures/harStandinFixture.test.js dashboard/services/processOutputBudget.test.js core/deep-testing/ui-state-a11y-capture.test.js` · `npm run check:limits` · `python D:\_Master_Process\master.py plan-check D:\_Automation-Project\_Plan_implement\craft-anything-patterns\plan-overview.md` · `python D:\_Master_Process\master.py audit D:\_Automation-Project --changed-only` · `python D:\_Master_Process\master.py verify D:\_Automation-Project`
+2. **Exit Code:** `0` / `0` / `0` / `0` / `1` (chỉ còn 1 import cycle có sẵn ngoài scope `qaConflictService.js`; `0` lỗi AST/Anti-Orphan/Anti-Slop)
+3. **Quantitative Metrics:** `12/12` tests PASS (0 fail, 0 skip); `check:limits` 13 file, 0 cảnh báo vùng vàng 80%, 0 miễn trừ; `audit --changed-only` 9 file, 0 vi phạm.
+4. **Terminal Output Snippet:** `ℹ tests 12 | ℹ pass 12 | ℹ fail 0` · `PLAN-CHECK: PASS (1 phase(s) checked)` · `[+] All anti-slop AST checks and test selectors passed.`
+5. **Git Revision & Working Tree:** branch `feat/craft-anything-patterns @ e5aab8a` (dirty: scope files + 9 WIP `.agents/skills/*` được bảo toàn nguyên vẹn). **Unverified Scope:** `UAT-01`, Gate 3/4 R2 độc lập, và lỗi có sẵn ngoài scope (`qaConflictService.js` import cycle).
