@@ -10,6 +10,7 @@
       "tests/dashboard-api/gatewayAgent.test.js": 2,
       "tests/dashboard-api/gatewayCall.test.js": 1,
       "tests/dashboard-api/gatewayTasks.test.js": 1,
+      "tests/dashboard-api/mobile-inspector.test.js": 1,
       "tests/dashboard-api/qa-spec-studio.test.js": 1,
       "tests/dashboard/data-vn-generator.spec.js": 4,
       "tests/dashboard/foundation-parity.spec.js": 2,
@@ -20,12 +21,15 @@
     },
     "test-no-wall-clock": {
       "dashboard/services/masterProcessService.test.js": 2,
+      "dashboard/services/mobileServices.test.js": 1,
       "dashboard/services/qaFindingFixerService.test.js": 2,
       "tests/dashboard-api/data-generate.test.js": 1,
+      "tests/dashboard-api/mobile-ios.test.js": 2,
       "tests/dashboard/data-vn-generator.spec.js": 1,
       "tests/dashboard/qa-smart-linker.spec.js": 2
     },
     "test-skip-needs-quarantine": {
+      "dashboard/services/mobileServices.test.js": 1,
       "dashboard/services/qaBatchCommit.test.js": 2,
       "dashboard/services/qaBatchPlan.test.js": 3,
       "dashboard/services/qaFixTitle.test.js": 3,

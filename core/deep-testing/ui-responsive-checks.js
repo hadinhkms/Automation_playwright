@@ -2,6 +2,7 @@
 
 const { expect } = require('@playwright/test');
 const { DEFAULT_VIEWPORTS, evaluateInteractiveA11yInScope } = require('./ui-geometry-dom');
+const { isActiveFocusInViewport } = require('./ui-state-a11y-capture');
 const {
   expectNoHorizontalScroll,
   expectPairwiseNoOverlap,
@@ -77,5 +78,6 @@ module.exports = {
   expectInteractiveA11y,
   expectResponsiveIntegrity,
   expectNoBrokenImages,
+  isActiveFocusInViewport,
 };
 

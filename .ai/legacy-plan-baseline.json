@@ -1,7 +1,11 @@
 {
   "schema_version": 1,
-  "head_commit": "82987f5f9f2b37e29f2b3a7e2985d92bc300c308",
+  "head_commit": "3d64ebabcbf802287043b83f7403d24009bfeb65",
   "files": {
+    "_Plan_implement/mobile-app-studio/phase-1-android-mvp.md": "b6acfc2574f9f7c3e9bcd1b6426948d3e26672caecaf62b1d89bd4ee9ef48ceb",
+    "_Plan_implement/mobile-app-studio/phase-2-builds-and-reports.md": "3332b45e367715be1b181ef7a77c1b930a0f5db34aed6f50c476d4feb9100c29",
+    "_Plan_implement/mobile-app-studio/phase-3-ios-remote-mac.md": "e0e53038aa3f342d6c5b75891ee4a4de84faa3e06a881f182a22224775b54064",
+    "_Plan_implement/mobile-app-studio/phase-4-native-inspector.md": "a39c49c218f13335bd812813addaeed7a18631629a7511b97874512452ee2521",
     "_Plan_implement/probe-hardening-and-git-hygiene/phase-1-probe-p4-fix-and-verification.md": "4b681e7c4174ce34e721e0031ca140bc257787260857603c229061eafa3d2637",
     "_Plan_implement/probe-hardening-and-git-hygiene/phase-2-plan23-archival-and-dashboard-alignment.md": "153af9cd45dfc1ae2529f5906043dc40650e82edb32655840d7702964ab8e64e",
     "_Plan_implement/probe-hardening-and-git-hygiene/phase-3-git-hygiene-and-gate4-readiness.md": "ac96445de5d1966d13f93e3f7ca0f9ee86bf89db599ea7f4132319b2385eeda8",

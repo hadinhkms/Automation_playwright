@@ -4,13 +4,14 @@
  * tap / type / Back. `call(method, route, body, timeoutMs)` is bound to the session by mobileInspectorService.
  */
 const { httpError } = require('./mobileAppiumClient');
+const { applyOutputBudget } = require('./processOutputBudget');
 const { suggestLocators, suggestName } = require('../../core/native/locatorSuggest');
 const { toWebDriverQuery } = require('../../core/native/locators');
 
 const ELEMENT_KEY = 'element-6066-11e4-a52e-4f735466cecf';
 
 function query(locator, platform) {
-  try { return toWebDriverQuery(String(locator || ''), platform); } catch (err) { throw httpError(400, err.message); }
+  try { return toWebDriverQuery(String(locator || ''), platform); } catch (err) { throw httpError(400, applyOutputBudget(err.message).text); }
 }
 
 async function snapshot(call, platform) {

@@ -6,6 +6,7 @@
 const { spawn, execFile } = require('child_process');
 const fs = require('fs');
 const path = require('path');
+const { terminateAndVerifyExit } = require('./processOutputBudget');
 
 const HOST_PATTERN = /^[\w.-]{1,253}$/;
 const START_TIMEOUT_MS = 30000;
@@ -88,11 +89,12 @@ async function ensureLocalAppium(connection, { root, fetchImpl = fetch, spawnImp
   child.on('error', () => { exited = true; });
   const deadline = Date.now() + startTimeoutMs;
   while (Date.now() < deadline && !exited) {
-    if (await isAppiumUp(url, fetchImpl)) return { url, owned: true, child, stop: () => killTree(child) };
+    if (await isAppiumUp(url, fetchImpl)) return { url, owned: true, child, stop: () => terminateAndVerifyExit(child) };
     await new Promise((r) => setTimeout(r, 500));
   }
-  killTree(child);
-  throw httpError(503, exited
+  const exitedEarly = exited;
+  await terminateAndVerifyExit(child).catch(() => killTree(child));
+  throw httpError(503, exitedEarly
     ? 'Không khởi động được Appium. Kiểm tra "npm i -g appium" và test-results/appium/inspector.log.'
     : `Appium chưa sẵn sàng sau ${Math.round(startTimeoutMs / 1000)} giây.`);
 }

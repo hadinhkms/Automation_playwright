@@ -3,16 +3,15 @@
  * Runs native WDIO/Appium tests as a child process and streams progress over /api/events.
  * Shares the single-run lock with the Playwright runner.
  */
-const { spawn, execFile } = require('child_process');
+const { spawn } = require('child_process');
 const { publish, getActiveRun: getWebRun } = require('./runnerService');
 const { buildArgs, buildEnv, displayCommand } = require('./mobileRunOptions');
 const { collectEvidence, finalizeJunit, findWdioBin } = require('./mobileRunArtifacts');
 const { appendRun } = require('./mobileRunHistory');
 const { createMasker } = require('./secretMask');
-const { createLogMasker } = require('./logMasker');
+const { createOutputBudget, terminateAndVerifyExit } = require('./processOutputBudget');
+const { consumeLine: parseLine, finalizeMaskedSummary, pipeMobileStream } = require('./mobileRunStream');
 
-const RESULT_PATTERN = /(✓|✖)\s+(.+?)\s*$/;
-const ANSI_PATTERN = /\x1b\[[0-9;]*m/g;
 const MAX_LOG = 600;
 
 let activeRun = null;
@@ -21,7 +20,7 @@ const logTail = [];
 
 function publicRun(run) {
   if (!run) return null;
-  const { child, lineBuffer, stopRequested, mask, flushLogs, ...rest } = run;
+  const { child, lineBuffer, stopRequested, mask, flushLogs, outputBudget, ...rest } = run;
   return rest;
 }
 
@@ -34,35 +33,7 @@ function emitStatus() {
 }
 
 function consumeLine(run, rawLine) {
-  const line = rawLine.replace(ANSI_PATTERN, '');
-  if (run.phase === 'starting' && /RUNNING in/i.test(line)) {
-    run.phase = 'testing';
-    emitStatus();
-  }
-  const match = RESULT_PATTERN.exec(line);
-  if (!match) return;
-  const title = match[2].replace(/\s*\(\d+(\.\d+)?m?s\)$/, '');
-  if (run.results.some((r) => r.title === title)) return;
-  run.results.push({ title, status: match[1] === '✓' ? 'passed' : 'failed' });
-  emitStatus();
-}
-
-function pipe(run, stream, name) {
-  // B-2: log đã che bí mật (theo dòng) trước khi vào bộ đệm /api/state và trước SSE; phân tích kết quả dùng văn bản gốc.
-  const masker = createLogMasker(run.mask, (text) => {
-    logTail.push({ stream: name, text });
-    if (logTail.length > MAX_LOG) logTail.shift();
-    publish('mobile_log', { runId: run.id, stream: name, text });
-  });
-  run.flushLogs.push(masker.flush);
-  stream.setEncoding('utf8'); // Z-3: không làm vỡ ký tự đa byte giữa hai chunk
-  stream.on('data', (chunk) => {
-    const text = String(chunk);
-    masker.push(text);
-    const lines = (run.lineBuffer[name] + text).split(/\r?\n/);
-    run.lineBuffer[name] = lines.pop();
-    lines.forEach((l) => consumeLine(run, l));
-  });
+  parseLine(run, rawLine, emitStatus);
 }
 
 function startMobileRun(options, root) {
@@ -92,12 +63,14 @@ function startMobileRun(options, root) {
     lineBuffer: { stdout: '', stderr: '' },
     mask: createMasker(),
     flushLogs: [],
+    outputBudget: { stdout: createOutputBudget(), stderr: createOutputBudget() },
     stopRequested: false,
   };
   activeRun = run;
   emitStatus();
-  pipe(run, child.stdout, 'stdout');
-  pipe(run, child.stderr, 'stderr');
+  const streamCtx = { logTail, maxLog: MAX_LOG, publish, onStatus: emitStatus };
+  pipeMobileStream(run, child.stdout, 'stdout', streamCtx);
+  pipeMobileStream(run, child.stderr, 'stderr', streamCtx);
   child.on('error', (err) => publish('mobile_log', { runId: run.id, stream: 'stderr', text: `${run.mask(err.message)}\n` }));
   child.on('close', (exitCode) => {
     run.flushLogs.forEach((flush) => flush());
@@ -105,6 +78,8 @@ function startMobileRun(options, root) {
     run.status = run.stopRequested ? 'stopped' : exitCode === 0 ? 'passed' : 'failed';
     run.phase = 'done';
     run.exitCode = exitCode;
+    run.stdoutSummary = finalizeMaskedSummary(run.outputBudget.stdout, run.mask);
+    run.stderrSummary = finalizeMaskedSummary(run.outputBudget.stderr, run.mask);
     run.finishedAt = new Date().toISOString();
     run.evidence = collectEvidence(root, run.platform, run.startedAt, run.id);
     finishRecord(root, run);
@@ -136,12 +111,7 @@ function stopMobileRun() {
   activeRun.stopRequested = true;
   activeRun.status = 'stopping';
   emitStatus();
-  const { pid } = activeRun.child;
-  if (process.platform === 'win32' && pid) {
-    execFile('taskkill', ['/pid', String(pid), '/T', '/F'], { windowsHide: true }, () => {});
-  } else {
-    activeRun.child.kill('SIGTERM');
-  }
+  terminateAndVerifyExit(activeRun.child).catch(() => {});
   return true;
 }
 
