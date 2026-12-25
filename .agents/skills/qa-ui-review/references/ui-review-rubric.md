@@ -48,9 +48,11 @@ design choice is not a bug. Use the classification and report rules in the paren
    require retry for a permanent permission error or skeletons for every request.
 10. **Interaction and accessibility.** Check semantics, accessible names, labels,
     keyboard activation/order, visible and unobscured focus, error associations, and
-    live announcements when appropriate. Check hover/touch, disabled, and pending
-    behavior without requiring a particular ring, opacity, or scale effect. Test zoom,
-    translated content, and RTL if supported. Shared primitives may supply these states.
+    live announcements when appropriate. Pair every visual screenshot review with an
+    accessibility tree snapshot (`a11y-screenshot-pair.ts`) and verify active focus
+    stays inside the viewport across responsive resizes and 2x zoom. Check hover/touch,
+    disabled, and pending behavior without requiring a particular ring, opacity, or scale
+    effect. Test zoom, translated content, and RTL if supported. Shared primitives may supply these states.
 11. **Async integrity.** Trace rapid clicks, Enter submits, retries, out-of-order
     responses, stale updates, and unmount/cancellation where relevant. Disabled state
     and a spinner are not proof of idempotency: inspect the guard and server contract

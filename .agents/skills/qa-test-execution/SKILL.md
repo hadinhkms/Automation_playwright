@@ -15,6 +15,17 @@ mọi test case trong checklist đều có trạng thái, và mọi lỗ hổng 
 test case mới. Không có checklist thì skill này không áp dụng — dùng
 [qa-system-testing](../qa-system-testing/SKILL.md) Pha 02 để thiết kế test case trước.
 
+## Bước 0 — Kiểm tra phạm vi và công cụ
+
+- Tìm workspace/repository root và đọc `AGENTS.md` cùng
+  `.github/copilot-instructions.md` tại repo đích trước khi sửa requirement, test
+  case hoặc Playwright spec.
+- Với requirement có sẵn, chạy `npm run qa:impact -- <REQ-id>` và
+  `npm run qa:gaps` từ root trước khi sửa test artifacts. Nếu repo không có các
+  script này, ghi rõ là không khả dụng và làm theo quy trình được repo đích tài liệu
+  hóa; không giả định có bản Hub ở một đường dẫn máy cố định.
+- Khi thực thi checklist mà không sửa artifacts, không cần chạy các analyzer này.
+
 ## Bước 1 — Xác định checklist của task
 
 Tìm checklist theo thứ tự, dừng ở nguồn đầu tiên có dữ liệu (một task có thể có nhiều nguồn,
@@ -36,7 +47,7 @@ Chỉ dùng đúng bộ trạng thái sau:
 | Trạng thái | Khi nào dùng |
 |---|---|
 | `PASS` | Kết quả thực tế khớp Expected result, có bằng chứng |
-| `FAIL` | Đã qua Rule 14 (loại trừ lỗi script/môi trường, tái hiện ≥ 3 lần) — kèm `BUG-xx` |
+| `FAIL` | Đã qua Rule 14 (loại trừ lỗi script/môi trường, tái hiện ≥ 2 lần liên tiếp cho deterministic hoặc 3 lần cho intermittent) **và Bug Evidence Gate** ([references/bug-evidence-gate.md](references/bug-evidence-gate.md)) — kèm `BUG-xx` |
 | `BLOCKED` | Không thực thi được: thiếu dữ liệu, môi trường lỗi, bị chặn bởi bug khác — ghi rõ lý do |
 | `N/A` | Không áp dụng cho build/nền tảng này — ghi lý do |
 | `NOT RUN` | Chưa chạy (hết thời gian, ngoài phạm vi đợt này) |
@@ -61,6 +72,9 @@ vi thực tế quan sát được khi thực thi. Tối thiểu soát các nhóm
 - Desktop và mobile web (hai test case riêng), dữ liệu bền vững sau reload.
 - Hồi quy quanh phần code/bug vừa sửa.
 
+Sau khi chạy hết checklist, nếu còn thời gian hoặc vùng rủi ro cao chưa được phủ, chạy thêm một
+session thăm dò theo [qa-exploratory](../qa-exploratory/SKILL.md) cho phần nằm ngoài checklist.
+
 Requirement im lặng về hành vi → không tự bịa Expected result: tạo test case với Expected result
 "Cần xác nhận" và mở câu hỏi `Q-xxx`.
 
@@ -74,8 +88,12 @@ Requirement im lặng về hành vi → không tự bịa Expected result: tạo
 ## Bước 5 — Ghi kết quả về nguồn
 
 ### `test-cases/REQ-xxx-*.md`
-- Test case mới: thêm dòng vào **Bảng truy vết** đủ cột (TC, AC, Mô tả, Ưu tiên, Automation =
-  `Có`/`manual`, Spec) và mục chi tiết `### TC-zzz` với bảng `| Bước | Thao tác | Kết quả mong đợi |`.
+- Test case mới: thêm dòng vào bảng `## Traceability` **đúng thứ tự cột** của
+  [templates/test-case-template.md](../../../templates/test-case-template.md):
+  `| Requirement | Acceptance criterion | Test case | Automation | Spec | Priority |`, ví dụ
+  `| REQ-047 | AC-003 | TC-112 | No | | P1 |`. Tool đọc theo vị trí cột, dòng không bắt đầu bằng
+  `REQ-xxx` bị bỏ qua. Automation dùng `Yes` / `Candidate` / `No`. Mô tả nằm ở mục chi tiết
+  `### TC-zzz: <mục tiêu>` theo template, với bảng `| Step | Action | Expected result |`.
 - Kết quả: thêm/cập nhật mục `## Kết quả thực thi` ở cuối file, đợt mới nhất nằm trên, giữ lịch sử:
 
   ```markdown
@@ -85,10 +103,17 @@ Requirement im lặng về hành vi → không tự bịa Expected result: tạo
   | Test case | Trạng thái | Bằng chứng | Ghi chú |
   |---|---|---|---|
   | TC-009 | PASS | playwright-report/index.html#... | |
-  | TC-045 | FAIL | evidence/BUG-03.png | BUG-03 — [Bổ sung 2026-10-30] |
+  | TC-045 | FAIL | playwright-report/index.html#... (attachment `BUG-03`) | BUG-03 — [Bổ sung 2026-10-30] |
   ```
-  Không ghi chữ `Có`/`manual` trong bảng kết quả (công cụ truy vết đọc hai giá trị này).
-- Chạy `node scripts/qa-trace.js` sau khi sửa; không được phát sinh finding mới.
+  Ảnh bug chụp bằng `captureAnnotatedBugEvidence` được đính vào Playwright report; không tự lưu
+  vào thư mục `evidence/` riêng. Không ghi `Yes`/`No`/`Có`/`manual` trong bảng kết quả (công cụ
+  truy vết đọc các giá trị này).
+- Sau khi sửa test case hoặc traceability, chạy `npm run qa:matrix` rồi
+  `npm run qa:check` tại root nếu các script có sẵn; không được phát sinh finding
+  mới mức `major` trở lên.
+- Nếu có sửa Playwright spec, chạy `npm run verify` trong thư mục Playwright của
+  repo đích trước; sau đó chạy matrix/check ở root. Chạy thêm `npm test` khi thay
+  đổi ảnh hưởng tooling và lệnh test runtime phù hợp khi môi trường sẵn sàng.
 
 ### Jira issue
 Ghi lên Jira là thao tác ra bên ngoài: nếu yêu cầu của user chưa nói rõ "cập nhật Jira", hiển thị
@@ -100,6 +125,7 @@ bản xem trước (trạng thái từng item + test case bổ sung) và chờ u
 - Sửa description phải giữ nguyên toàn bộ nội dung ADF khác (đọc → sửa đúng node → ghi lại).
   Checklist nằm trong custom field không sửa được qua API → đăng comment tổng hợp kết quả thay vì sửa.
 - Luôn đăng 1 comment tóm tắt đợt chạy: số PASS/FAIL/BLOCKED/N/A/NOT RUN, danh sách BUG, môi trường.
+  Comment viết theo mục "Giọng văn khi viết comment, bug, report" trong `.github/copilot-instructions.md`.
 
 ## Bước 6 — Báo cáo
 

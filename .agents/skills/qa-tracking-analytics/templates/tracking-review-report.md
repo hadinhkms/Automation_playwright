@@ -33,7 +33,7 @@
 
 ## 5. Open questions
 
-- `Q-01`: <câu hỏi cho PO/dev, ví dụ "bắn event khi click hay khi API success?">
+- `Q-001`: <câu hỏi cho PO/dev, ví dụ "bắn event khi click hay khi API success?">
 
 ## 6. Chưa kiểm chứng
 

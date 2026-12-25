@@ -1,14 +1,14 @@
 # Workflow 02: Thiết kế Test Case & Phân bổ Test Pyramid
 
 ## Mục tiêu
-Chuyển hóa Requirement thành bộ kịch bản kiểm thử tối ưu độ phủ (Coverage) trên toàn hệ thống nhưng tối thiểu hóa chi phí thực thi và bảo trì bằng cách phân bổ đúng tầng **Test Pyramid (70/20/10)** và tuân thủ 100% chuẩn truy vết `REQ -> AC -> TC -> Spec` của workspace.
+Chuyển hóa Requirement thành bộ kịch bản kiểm thử tối ưu độ phủ (Coverage) trên toàn hệ thống nhưng tối thiểu hóa chi phí thực thi và bảo trì bằng cách phân bổ tầng theo **Test Pyramid (heuristic khởi đầu 70/20/10 — điều chỉnh theo kiến trúc & rủi ro sản phẩm, không áp thành quota cứng)** và tuân thủ 100% chuẩn truy vết `REQ -> AC -> TC -> Spec` của workspace.
 
 ---
 
 ## Quy trình Thiết kế 4 Bước
 
 ### Bước 1: Áp dụng Kỹ thuật Thiết kế Kiểm thử Chuyên sâu
-Đọc đối chiếu [../references/edge-case-catalog.md](../references/edge-case-catalog.md) và `docs/qa-test-design-standard.md` (hoặc `D:/_QA_Test_Automation/docs/qa-test-design-standard.md`):
+Đọc đối chiếu [../references/edge-case-catalog.md](../references/edge-case-catalog.md) và `docs/qa-test-design-standard.md` ở root của repo đích. Nếu tài liệu không có trong repo đích, ghi nhận giới hạn thay vì dùng đường dẫn cố định từ máy khác:
 1. **Equivalence Partitioning (EP) & Boundary Value Analysis (BVA):**
    - Textbox chữ: rỗng, chỉ khoảng trắng (`"   "`), khoảng trắng đầu/cuối, `min - 1`, `min`, `max`, `max + 1`, `UNICODE_OVERFLOW_PAYLOADS`.
    - Textbox số/tiền tệ: chữ (`abc`), ký tự đặc biệt (`!@#`), dán chuỗi hỗn hợp (`12abc34`), số `0`, số âm, số thập phân, `min - 1`, `min`, `max`, `max + 1`.
@@ -23,10 +23,10 @@ Chuyển hóa Requirement thành bộ kịch bản kiểm thử tối ưu độ 
 
 ---
 
-### Bước 2: Phân tầng theo Mô hình Test Pyramid (Quy tắc 70 / 20 / 10)
-Không đẩy mọi kịch bản lên tầng UI E2E. Phân loại rõ từng kịch bản vào 3 tầng:
+### Bước 2: Phân tầng theo Mô hình Test Pyramid (Heuristic khởi đầu 70 / 20 / 10)
+Không đẩy mọi kịch bản lên tầng UI E2E. Dùng mốc `~70% / ~20% / ~10%` như **heuristic khởi đầu** (không áp thành quota cứng; điều chỉnh theo đặc thù API-heavy, UI-heavy hoặc multi-portal của sản phẩm) và phân loại rõ từng kịch bản vào 3 tầng:
 
-| Tầng kiểm thử | Tỷ trọng mục tiêu | Phạm vi kiểm chứng tối ưu | Cách ánh xạ trong Workspace |
+| Tầng kiểm thử | Heuristic khởi đầu | Phạm vi kiểm chứng tối ưu | Cách ánh xạ trong Workspace |
 |---|---|---|---|
 | **1. Unit / Component Level** | ~70% | Logic tính toán thuần túy (thuế, chiết khấu, làm tròn), hàm парse/format ngày giờ, regex helper, state reducer cô lập. | Ghi nhận đề xuất Unit Test cho Dev hoặc kiểm thử hàm ở `tools/` (`node --test`). Trong `test-cases/REQ-xxx.md`, nếu không chạy bằng Playwright E2E thì đánh dấu `Automation: No` kèm lý do *"Đã phủ ở tầng Unit/API"* trong bảng `## Case không automation`. |
 | **2. API / Integration Level (Trọng tâm QA Automation)** | ~20% | HTTP Status (`200`, `201`, `400`, `401`, `403`, `404`, `409`, `422`, `429`), JSON Schema, BOLA/IDOR, BFLA, Mass Assignment, BVA payload, Race Condition (`Promise.all`), Read-After-Write & Read-After-Reject. | Gắn tag `@api` (`@p0`..`@p2`, `@security`), tự động hóa siêu nhanh bằng Playwright `APIRequestContext` / `ApiClient` (xem skill [qa-api-testing](../../qa-api-testing/SKILL.md)). |
@@ -35,7 +35,7 @@ Không đẩy mọi kịch bản lên tầng UI E2E. Phân loại rõ từng k�
 ---
 
 ### Bước 3: Chấm điểm Ưu tiên Automation (Candidate Selection)
-Với các kịch bản ở tầng API và UI/E2E, áp dụng tiêu chí 5 chiều trong `docs/automation-strategy.md` (hoặc `D:/_QA_Test_Automation/docs/automation-strategy.md`) (`Frequency`, `Risk`, `Stability`, `Feasibility`, `Maintenance` chấm 1–5; tổng $\ge 17/25$ hoặc thuộc `P0`/`P1` Critical Path $\to$ `Automation: Yes`).
+Với các kịch bản ở tầng API và UI/E2E, áp dụng tiêu chí 5 chiều trong `docs/automation-strategy.md` tại root của repo đích (`Frequency`, `Risk`, `Stability`, `Feasibility`, `Maintenance` chấm 1–5; tổng $\ge 17/25$ hoặc thuộc `P0`/`P1` Critical Path $\to$ `Automation: Yes`). Nếu tài liệu không tồn tại, ghi rõ giới hạn và không tự giả định tiêu chí thay thế.
 
 ---
 
