@@ -24,6 +24,10 @@ const {
   createTempRepo,
 } = require('../__tests__/learnerRepoFixture');
 
+// Đếm từ file thật: Hub thêm mục vào catalog thì test không phải sửa theo.
+const SHIP_DH_COUNT = REAL_DEFECT_MD.match(/^### \[DH-\d+\]/gm).length;
+const SHIP_PA_COUNT = REAL_PA_MD.match(/^### \[PA-\d+\]/gm).length;
+
 // ============================================================================
 // L01: BOM/CRLF/fence, đúng field/enums; malformed/duplicate ID/cap lỗi
 // ============================================================================
@@ -33,8 +37,8 @@ test('L01: parseCatalogMarkdown hỗ trợ BOM, CRLF, fenced code, comment metad
 
   const parsedDh = parseCatalogMarkdown(REAL_DEFECT_MD, 'DH', 'defect-heuristics-catalog.md');
   const parsedPa = parseCatalogMarkdown(REAL_PA_MD, 'PA', 'playwright-antipatterns-catalog.md');
-  assert.equal(parsedDh.length, 6);
-  assert.equal(parsedPa.length, 4);
+  assert.equal(parsedDh.length, SHIP_DH_COUNT);
+  assert.equal(parsedPa.length, SHIP_PA_COUNT);
   assert.equal(parsedPa[0].id, 'PA-01');
   assert.equal(parsedPa[0].metadata.staticRule, 'spec-chi-assert-url');
   assert.equal(parsedPa[0].metadata.coverage, 'partial');
@@ -112,8 +116,8 @@ test('L02: loadCatalog trả overlay rỗng hợp lệ khi chưa có file, nhưn
 
   const cat = loadCatalog(dir);
   assert.equal(cat.overlayPresent, false);
-  assert.equal(cat.stats.shared.DH, 6);
-  assert.equal(cat.stats.shared.PA, 4);
+  assert.equal(cat.stats.shared.DH, SHIP_DH_COUNT);
+  assert.equal(cat.stats.shared.PA, SHIP_PA_COUNT);
   assert.equal(cat.stats.project.active, 0);
   assert.equal(fs.existsSync(path.join(dir, 'test-cases', '_learning')), false);
 

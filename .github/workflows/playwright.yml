@@ -43,10 +43,10 @@ jobs:
       run: npm ci
     - name: Run framework structure checks
       run: npm run check:framework
+    - name: Install Playwright browsers
+      run: npx playwright install --with-deps chromium webkit
     - name: Run unit tests
       run: npm run test:unit
-    - name: Install Playwright browsers
-      run: npx playwright install --with-deps chromium
     - name: Run Playwright Tests
       env:
         NODE_ENV: qc
