@@ -258,13 +258,14 @@ test('L16: Apply chỉ ghi vào Project Overlay (own), giữ nguyên vùng Ship 
   assert.equal(fs.readFileSync(shipDefectPath, 'utf8'), shipDefectBefore);
   assert.equal(fs.readFileSync(shipPaPath, 'utf8'), shipPaBefore);
 
+  const shipDhCount = loadCatalog(dir).stats.shared.DH;
   const updatedShipDefect =
-    `${shipDefectBefore}\n### [DH-07] Quy tắc mới từ Hub\n- **Category**: Security & Access\n- **Trigger**: Khi gọi API nội bộ.\n- **Failure Mode**: Thiếu kiểm tra role.\n- **Actionable Check**: Kiểm tra mã 403 Forbidden.\n`;
+    `${shipDefectBefore}\n### [DH-99] Quy tắc mới từ Hub\n- **Category**: Security & Access\n- **Trigger**: Khi gọi API nội bộ.\n- **Failure Mode**: Thiếu kiểm tra role.\n- **Actionable Check**: Kiểm tra mã 403 Forbidden.\n`;
   fs.writeFileSync(shipDefectPath, updatedShipDefect, 'utf8');
 
   const reloaded = loadCatalog(dir);
-  assert.equal(reloaded.stats.shared.DH, 7);
+  assert.equal(reloaded.stats.shared.DH, shipDhCount + 1);
   assert.equal(reloaded.stats.project.DH, 1);
-  assert.equal(reloaded.stats.effective.DH, 8);
+  assert.equal(reloaded.stats.effective.DH, shipDhCount + 2);
 });
 

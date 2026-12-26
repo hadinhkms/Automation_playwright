@@ -15,6 +15,7 @@ const QA_DIR = path.resolve(__dirname, '..');
 const WORKSPACE_ROOT = path.resolve(QA_DIR, '..', '..');
 const CLI_SOURCE = path.join(QA_DIR, 'index.js');
 const LIB_DIR = path.join(QA_DIR, 'lib');
+const CORE_QA_DIR = path.join(WORKSPACE_ROOT, 'core', 'qa');
 const BOUNDARY_SOURCE = path.join(WORKSPACE_ROOT, 'tools', 'boundary', 'index.js');
 const REFS_DIR = path.join(WORKSPACE_ROOT, '.agents', 'skills', 'qa-logic-gaps', 'references');
 
@@ -70,6 +71,9 @@ function createCliRepo(t, options = {}) {
   if (fs.existsSync(BOUNDARY_SOURCE)) {
     fs.copyFileSync(BOUNDARY_SOURCE, path.join(targetBoundaryDir, 'index.js'));
   }
+
+  // tools/qa/lib/summaryDedupe.js nạp core/qa/findingDedupe
+  fs.cpSync(CORE_QA_DIR, path.join(root, 'core', 'qa'), { recursive: true });
 
   const targetRefsDir = path.join(root, '.agents', 'skills', 'qa-logic-gaps', 'references');
   fs.mkdirSync(targetRefsDir, { recursive: true });
