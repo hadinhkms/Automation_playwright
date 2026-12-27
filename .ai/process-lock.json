@@ -1,8 +1,7 @@
 {
   "version": "2.6.0",
-  "hub_commit": "2847865456152831157fbc7ab847f046c0b5a1ac",
-  "hub_path": "D:/_Master_Process",
-  "installed_at": "2026-10-29T16:30:05.581813+00:00",
+  "hub_commit": "dce9d77a2bdd3208a63bcfe43c9e3d3ce65dab3b",
+  "installed_at": "2026-12-27T14:03:55.025003+00:00",
   "managed_files": [
     ".ai/learning/candidates.md",
     ".ai/knowledge/manifest.json",
@@ -23,16 +22,17 @@
     ".ai/knowledge/engineering/coding-conventions.md": "e40a21235114ab26409422009a84da82876fa61bd9420d5e73ee6e5f6c3cbebd",
     ".ai/knowledge/engineering/known-pitfalls.md": "c221228043377b6b2193604b8f6e81422873cbe51da514e3cc1da8c89f3bd199",
     ".ai/knowledge/engineering/project-profile.md": "2e82e3a0feb4def9115173f5c4258f2cb5e022833a127803a807dfe79957f5eb",
-    ".ai/knowledge/manifest.json": "123a528e7a470898011e46fe6910b1b9a50114cb0f184fa2fd5737ae975f5320",
+    ".ai/knowledge/manifest.json": "28f7c48082885ec5b8ac45526a31ba30f4c9e2e390d8c9b9b217ea87543ee69c",
     ".ai/knowledge/qa/critical-journeys.md": "8a8e0987170f5033fc47f52e68c449df72fc16a20c108e927e2a9c77b84cf431",
     ".ai/knowledge/qa/regression-hotspots.md": "2f74895d1363d2bfb1130c0439cd224424f00d8d1c5d949852292ed2929602f2",
     ".ai/knowledge/qa/test-conventions.md": "0dd80418d72de746eebbe16a835f5740def7e963dc4815a60a4a9019747bb796",
+    ".ai/knowledge/qa/ui-device-checklist.md": "9f3a3cc3c1e00b29a90d5eb94a22cb43c19ccad6fe378321eedeb8ef9643cfd9",
     ".ai/knowledge/release/deployment-patterns.md": "931dd298ff6b5a44691f081afde2ecdea7ab39808f38005666a7f3959b937a0f",
     ".ai/knowledge/release/environment-differences.md": "fb9aa2b6daa8114edb103b4db1c1e15fcf596c707d20c1c9fa8e1324c7a06ee1",
     ".ai/learning/archive/.gitkeep": "107ded83ec4deca62eea3c57124047ea8c27df71800953aa8a603e1f79a1a0f7",
     ".ai/learning/candidates.md": "2c7427b9197e37810a0084378b26973c5263b6f89f0515d43728028030f305f5",
     ".ai/learning/conflicts.md": "06152aa611ad9f9d7da5b993479d4559adbebc82ef595d6a6af7134100d9d76e",
     ".ai/learning/promotion-log.md": "708b20965ecad8496741ebab27df80b0fd1434f8843b35b12c8838c5a9a1da15",
-    "AGENTS.md": "20e42baffa4148cb1237ad164ef3c58d24c50d0562127ac362b2da45cd7aa1e9"
+    "AGENTS.md": "c9cad7a7d5e395509029e36ae3e1c353a4140b95cd50008139f902ff7cfefca3"
   }
 }
