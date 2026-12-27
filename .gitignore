@@ -146,6 +146,8 @@ __pycache__/
 .gate-artifacts/
 .DS_Store
 Thumbs.db
+.venv/
+venv/
 # <<< master-process <<<
 
 # Native app binaries for Appium tests (không commit APK/IPA)
