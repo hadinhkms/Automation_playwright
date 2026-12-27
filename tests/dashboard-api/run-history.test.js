@@ -24,6 +24,7 @@ const hdr = `const { test } = require(${PW});\n`;
 const FILES = {
   [OK]: `${hdr}test('first @smoke', async () => {});\ntest('second', async () => {});\ntest.skip('third skipped', async () => {});\n`,
   [FAIL]: `${hdr}test('passes', async () => {});\ntest('boom', async () => { throw new Error('call failed Authorization: Bearer abc.DEF-123~x token ${TOKEN} ' + 'x'.repeat(500)); });\n`,
+  // flaky-allow: fixture spec that sleeps 30 s inside the child Playwright process so the run stays active until stopped
   [LONG]: `${hdr}test('long', async () => { await new Promise((r) => setTimeout(r, 30000)); });\n`,
 };
 

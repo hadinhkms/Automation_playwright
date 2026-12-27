@@ -89,7 +89,7 @@ Requirement im lặng về hành vi → không tự bịa Expected result: tạo
 
 ### `test-cases/REQ-xxx-*.md`
 - Test case mới: thêm dòng vào bảng `## Traceability` **đúng thứ tự cột** của
-  [templates/test-case-template.md](../../../templates/test-case-template.md):
+  [templates/test-case-template.md](https://github.com/hadinhkms/Principle_QA/blob/main/templates/test-case-template.md):
   `| Requirement | Acceptance criterion | Test case | Automation | Spec | Priority |`, ví dụ
   `| REQ-047 | AC-003 | TC-112 | No | | P1 |`. Tool đọc theo vị trí cột, dòng không bắt đầu bằng
   `REQ-xxx` bị bỏ qua. Automation dùng `Yes` / `Candidate` / `No`. Mô tả nằm ở mục chi tiết

@@ -15,18 +15,16 @@
  * 3. Ghi xong phải kiểm chứng lại bằng analyzer. Nếu xung đột vẫn còn thì hoàn tác toàn bộ và
  *    báo dòng nào cần sửa tay — không bao giờ để repo ở trạng thái "đã sửa một nửa".
  * 4. Mọi file bị ghi đều được sao lưu vào .dashboard-backups/ trước khi ghi.
- * 5. Thư mục tài liệu, spec và sổ quyết định lấy từ cấu hình QA chung (qaService.readQaConfig).
+ * 5. Thư mục tài liệu, spec và sổ quyết định lấy từ cấu hình QA chung (qaConfig.readQaConfig).
  */
 
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { createBackup } = require('./resourceService');
-const { resolveSafePath } = require('./qaFindingFixerService');
+const { resolveSafePath } = require('./qaSafePath');
 
-// qaService nạp module này để gắn dữ liệu xung đột vào finding, nên phải nạp ngược lại một
-// cách lười (lúc gọi hàm) để tránh vòng require trả về exports rỗng.
-const qaService = () => require('./qaService');
+const { readQaConfig } = require('./qaConfig');
 
 let analyzer = null;
 try {
@@ -108,7 +106,7 @@ function parseConflictDetail(detailStr) {
 }
 
 function qaDirs(root) {
-  return qaService().readQaConfig(root).dirs;
+  return readQaConfig(root).dirs;
 }
 
 function resolveSpecFile(root, rawSpecFile, dirs) {
@@ -584,7 +582,7 @@ function escalateConflictToDecision(root = process.cwd(), payload = {}) {
     throw httpError(`${tcId} đã khớp giữa spec và tài liệu — không cần ghi sổ quyết định.`, 409);
   }
 
-  const { decisionsFile } = qaService().readQaConfig(root);
+  const { decisionsFile } = readQaConfig(root);
   const safe = resolveSafePath(root, decisionsFile);
   if (!safe || !safe.relPath.endsWith('.json')) {
     throw httpError(`Cấu hình sổ quyết định "${decisionsFile}" không hợp lệ.`, 500);

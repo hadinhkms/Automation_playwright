@@ -70,11 +70,13 @@ test('R-2: the fallback results.json is accepted only inside the run window and 
     const dir = path.join(root, 'playwright-report', '26-11-24', 'desktop');
     fs.mkdirSync(dir, { recursive: true });
     const put = (startTime, project) => fs.writeFileSync(path.join(dir, 'results.json'), JSON.stringify({ config: { rootDir }, stats: { startTime }, suites: [{ specs: [{ file: 'a.spec.js', title: 'x', tests: [t('expected', 10, project)] }] }] }));
+    // clock-ok: builds a run window relative to now; only relative offsets (+/-60 s) are asserted
     const run = { startedAt: new Date(Date.now() - 60000).toISOString(), finishedAt: new Date(Date.now() + 60000).toISOString(), projects: ['P'] };
     const none = path.join(root, 'missing.raw.json');
 
     put(new Date().toISOString(), 'P');
     assert.equal((await readResults(root, none, run)).source, 'json', 'inside the window, same project');
+    // clock-ok: puts a report 1 h before the run window; only the relative offset is asserted
     put(new Date(Date.now() - 3600000).toISOString(), 'P');
     assert.equal((await readResults(root, none, run)).source, 'none', 'another terminal: started before this run');
     put(new Date().toISOString(), 'Other');

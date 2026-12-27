@@ -55,7 +55,7 @@ Trước khi sửa đổi bất kỳ file nào trong `requirements/`, `test-case
 | Thực thi checklist test case: mark PASS/FAIL/BLOCKED/N/A/NOT RUN & bổ sung test case thiếu | [qa-test-execution](../qa-test-execution/SKILL.md) |
 | Thăm dò có charter để săn lỗi tiềm ẩn ngoài requirement (SFDPOT, FEW HICCUPPS, tours) | [qa-exploratory](../qa-exploratory/SKILL.md) |
 | Đánh giá design/flow từ góc nhìn người dùng cuối và đề xuất Expected khi requirement chưa chi tiết | [qa-user-perspective](../qa-user-perspective/SKILL.md) |
-| Nghiên cứu, tra cứu tri thức QA Skills, AI Testing, Visual/DOM/A11y & SOP | [docs/qa-research-references.md](../../../docs/qa-research-references.md) |
+| Nghiên cứu, tra cứu tri thức QA Skills, AI Testing, Visual/DOM/A11y & SOP | [docs/qa-research-references.md](https://github.com/hadinhkms/Principle_QA/blob/main/docs/qa-research-references.md) |
 
 ---
 
@@ -63,7 +63,7 @@ Trước khi sửa đổi bất kỳ file nào trong `requirements/`, `test-case
 
 1. **Zero Assumption (Không suy diễn):** Mọi trạng thái, luồng ngoại lệ hoặc quyền truy cập không được định nghĩa rõ trong tài liệu đều phải được coi là rủi ro tiềm ẩn (*Defect in Requirement*) và ghi nhận thành câu hỏi mở (`Q-xxx`) hoặc quyết định kỹ thuật (`decisions.json`).
 2. **Shift-Left & Pyramid Heuristic (70/20/10 — mốc khởi đầu, không phải quota cứng):** Ưu tiên bắt lỗi logic/validation ở tầng Unit/Component và tầng API/Contract trước khi đẩy lên tầng UI E2E tốn kém. Tỷ lệ 70/20/10 chỉ là **heuristic khởi đầu**, cần điều chỉnh linh hoạt theo kiến trúc và hồ sơ rủi ro của từng sản phẩm (API-heavy, workflow đa cổng hay UI-heavy); tầng UI E2E tập trung vào Critical User Journeys (`@journey`, `@smoke`, `@p0`) và các tương tác giao diện liên trang.
-   - **AI / Visual Browser Agent là chế độ Exploratory / Opt-in:** Chỉ sử dụng cho kiểm thử thăm dò, đánh giá UX hoặc khi consumer chủ động bật; **không** thay thế assertion xác định (deterministic) trên CI regression mặc định (xem [docs/testing-capability-inventory.md](../../../docs/testing-capability-inventory.md)).
+   - **AI / Visual Browser Agent là chế độ Exploratory / Opt-in:** Chỉ sử dụng cho kiểm thử thăm dò, đánh giá UX hoặc khi consumer chủ động bật; **không** thay thế assertion xác định (deterministic) trên CI regression mặc định (xem [docs/testing-capability-inventory.md](https://github.com/hadinhkms/Principle_QA/blob/main/docs/testing-capability-inventory.md)).
 3. **Cross-Boundary Awareness:** Luôn đặt câu hỏi: *"Nếu dữ liệu hoặc trạng thái thay đổi ở Portal A, điều gì xảy ra ở Portal B, C, Admin Portal, Search Index/Cache, Webhook và Audit Log?"*
 4. **Zero False-Positive Bug Gate (Rule 14):** Khi thực thi kiểm thử ở Pha 03, tuyệt đối không báo Bug ứng dụng chỉ sau 1 lần chạy lỗi hoặc suy đoán lý thuyết. Bắt buộc loại trừ lỗi do test script, chạy lại xác minh khả năng tái hiện (**2 lần liên tiếp** `--repeat-each=2` cho bug deterministic; **3 lần** `--repeat-each=3` cho bug intermittent/flaky, hoặc gọi API độc lập), và thu thập bằng chứng kép (Dual Proof + ảnh khoanh vùng lỗi đỏ qua `captureAnnotatedBugEvidence` + mục **`Bối cảnh nghiệp vụ`**).
    Trước khi viết bug draft, bắt buộc qua **Bug Evidence Gate**

@@ -62,6 +62,7 @@ describe('Packaged install without tools/ (npm "files" only)', () => {
       for (let i = 0; i < 50 && !health; i += 1) {
         if (child.exitCode !== null) break;
         health = await fetch(`http://127.0.0.1:${port}/api/health`).then((r) => (r.ok ? r : null), () => null);
+        // flaky-allow: bounded poll until the real packaged server reports health; no fake clock for a spawned process
         if (!health) await new Promise((r) => setTimeout(r, 200));
       }
       assert.ok(health, `server did not start without tools/: ${output.slice(-600)}`);

@@ -232,6 +232,7 @@ test.describe('QA Studio Modals & Jira Settings Deep Regression Suite', () => {
 
     // Làm chậm GET /api/jira/config để ép đúng cửa sổ race: bấm Test trước khi form được điền.
     await page.route('**/api/jira/config', async (route) => {
+      // flaky-allow: simulated slow GET inside a Playwright route handler to expose the loading state; not a wait for state
       if (route.request().method() === 'GET') await new Promise((resolve) => setTimeout(resolve, 800));
       await route.continue();
     });
@@ -251,6 +252,7 @@ test.describe('QA Studio Modals & Jira Settings Deep Regression Suite', () => {
 
   test('Settings Jira Cloud: a late config load never overwrites what the user already typed (BUG-05)', async ({ page }) => {
     await page.route('**/api/jira/config', async (route) => {
+      // flaky-allow: simulated slow GET inside a Playwright route handler to expose the loading state; not a wait for state
       if (route.request().method() === 'GET') await new Promise((resolve) => setTimeout(resolve, 700));
       await route.continue();
     });
