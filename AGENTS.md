@@ -23,12 +23,12 @@ Mọi yêu cầu phát triển phần mềm, thay đổi UI/UX hoặc cải ti�
 
 | Nhiệm Vụ | Tài Liệu & Prompt Tham Chiếu |
 |---|---|
-| Thực thi Plan | [Execute Plan prompt](.master_process/prompts/12_Execute_Implementation_Plan.prompt.md) |
-| Code / Dev | Prompt B ([05_B_Dev_Implementation](.master_process/prompts/05_B_Dev_Implementation.prompt.md)) & [Modular Guide](.master_process/02_MODULAR_ARCHITECTURE_AND_EXTENSIBILITY_GUIDE.md) |
-| Code Review | Prompt C ([06_C_Code_Review_Gate3](.master_process/prompts/06_C_Code_Review_Gate3.prompt.md)) |
-| QA Verification | Prompt D ([07_D_QA_Verification_Gate4](.master_process/prompts/07_D_QA_Verification_Gate4.prompt.md)), skills [qa-logic-gaps](.agents/skills/qa-logic-gaps/SKILL.md), [qa-api-testing](.agents/skills/qa-api-testing/SKILL.md), [qa-system-testing](.agents/skills/qa-system-testing/SKILL.md), [qa-ui-review](.agents/skills/qa-ui-review/SKILL.md) |
-| **Đóng phase / nghiệm thu** | [Acceptance Gates](.master_process/03_ACCEPTANCE_GATES.md): contract AC/TC, ma trận scenarios, receipts JUnit và review độc lập |
-| Curate knowledge | Prompt [11_Knowledge_Curator_Gate0_5](.master_process/prompts/11_Knowledge_Curator_Gate0_5.prompt.md) & [Knowledge Guide](.master_process/01_TOKEN_OPTIMIZATION_AND_KNOWLEDGE_SCALING.md) |
+| Thực thi Plan | [Execute Plan prompt]($MASTER_PROCESS_HUB/prompts/12_Execute_Implementation_Plan.prompt.md) |
+| Code / Dev | Prompt B ([05_B_Dev_Implementation]($MASTER_PROCESS_HUB/prompts/05_B_Dev_Implementation.prompt.md)) & [Modular Guide]($MASTER_PROCESS_HUB/02_MODULAR_ARCHITECTURE_AND_EXTENSIBILITY_GUIDE.md) |
+| Code Review | Prompt C ([06_C_Code_Review_Gate3]($MASTER_PROCESS_HUB/prompts/06_C_Code_Review_Gate3.prompt.md)) |
+| QA Verification | Prompt D ([07_D_QA_Verification_Gate4]($MASTER_PROCESS_HUB/prompts/07_D_QA_Verification_Gate4.prompt.md)), skills [qa-logic-gaps](.agents/skills/qa-logic-gaps/SKILL.md), [qa-api-testing](.agents/skills/qa-api-testing/SKILL.md), [qa-system-testing](.agents/skills/qa-system-testing/SKILL.md), [qa-ui-review](.agents/skills/qa-ui-review/SKILL.md) |
+| **Đóng phase / nghiệm thu** | [Acceptance Gates]($MASTER_PROCESS_HUB/03_ACCEPTANCE_GATES.md): contract AC/TC, ma trận scenarios, receipts JUnit và review độc lập |
+| Curate knowledge | Prompt [11_Knowledge_Curator_Gate0_5]($MASTER_PROCESS_HUB/prompts/11_Knowledge_Curator_Gate0_5.prompt.md) & [Knowledge Guide]($MASTER_PROCESS_HUB/01_TOKEN_OPTIMIZATION_AND_KNOWLEDGE_SCALING.md) |
 
 ### Tối Ưu Tốc Độ & Tiết Kiệm Token (Speed & Token-Saving Policy)
 - **Tra cứu JIT 2 tầng (Tiered JIT):** Luôn tra cứu Bản đồ tri thức nhanh [.ai/knowledge/manifest.json](file:///.ai/knowledge/manifest.json) (< 400 tokens) trước, CHỈ NẠP đúng 1-2 file `.md` liên quan trực tiếp đến task.

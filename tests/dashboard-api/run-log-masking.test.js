@@ -92,6 +92,7 @@ describe('Z-3: multi-byte characters split between chunks survive (web)', () => 
   test('300 KB of 3-byte and Vietnamese text arrives intact: no U+FFFD, exact counts', async () => {
     const start = await fetch(`${harness.url}/api/run`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ specs: [UTF8_SPEC], projects: ['Desktop Smoke Tests'] }) });
     assert.equal(start.status, 202);
+    // flaky-allow: bounded poll (15 s ceiling) until the real run finishes
     for (let i = 0; i < 150; i += 1) { if (!(await (await fetch(`${harness.url}/api/state`)).json()).activeRun) break; await new Promise((r) => setTimeout(r, 100)); }
     const state = await (await fetch(`${harness.url}/api/state`)).json();
     const text = state.logs.map((e) => e.payload.text).join('');
@@ -117,6 +118,7 @@ describe('Mobile run logs are masked on the same path', () => {
     const res = await fetch(`${harness.url}/api/mobile/run`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ specs: ['tests/native/android/launch.native.js'], app: { type: 'installed', appPackage: 'com.a.b' } }) });
     assert.equal(res.status, 202);
     let state;
+    // flaky-allow: bounded poll (20 s ceiling) until the real run finishes and lastRun is set
     for (let i = 0; i < 100; i += 1) { state = await (await fetch(`${harness.url}/api/mobile/state`)).json(); if (!state.activeRun && state.lastRun) break; await new Promise((r) => setTimeout(r, 200)); }
     const text = state.logs.map((l) => l.text).join('');
     for (const secret of ['Pa55w0rdXYZ', 'sk_' + 'live_abcdef123456', 'zzz999yyy']) assert.ok(!text.includes(secret), `"${secret}" leaked in mobile logs`);

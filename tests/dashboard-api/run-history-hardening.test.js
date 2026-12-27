@@ -21,6 +21,7 @@ function setup(configText) {
   const fixture = createFixtureWorkspace();
   const write = (rel, text) => { const full = path.join(fixture.rootPath, rel); fs.mkdirSync(path.dirname(full), { recursive: true }); fs.writeFileSync(full, text); };
   write('playwright.config.js', configText);
+  // flaky-allow: fixture spec that sleeps 3.5 s inside the child Playwright process to make a slow test; not a wait in this test
   write(SLOW, `${hdr}test('slow', async () => { await new Promise((r) => setTimeout(r, 3500)); });\n`);
   write(QUICK, `${hdr}test('quick', async () => {});\n`);
   return { fixture, write };
@@ -47,6 +48,7 @@ describe('R-2: results.json written by another terminal is not attributed to thi
     await sleep(800);
     const rootDir = fs.realpathSync(setupResult.fixture.rootPath);
     setupResult.write('playwright-report/26-11-24/desktop/[x] report/results.json', JSON.stringify({
+      // clock-ok: fixture startTime one hour in the past; relative offset only
       config: { rootDir: path.join(rootDir, 'tests') }, stats: { startTime: new Date(Date.now() - 3600000).toISOString() },
       suites: [{ specs: [{ file: 'e2e/desktop/quick.spec.js', title: 'foreign', tests: [{ projectName: 'Desktop Smoke Tests', status: 'unexpected', results: [{ duration: 5, error: { message: 'foreign failure' } }] }] }] }],
     }));

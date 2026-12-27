@@ -16,6 +16,7 @@ const { createFixtureWorkspace } = require('../dashboard/support/fixtureWorkspac
 const PW = JSON.stringify(require.resolve('@playwright/test'));
 const CONFIG = `if (process.argv.includes('--ui')) { throw new Error('ui mode disabled in this fixture'); }
 module.exports = { projects: [{ name: 'Desktop Smoke Tests', testMatch: '**/e2e/desktop/**', grep: /@smoke/ }] };\n`;
+// flaky-allow: fixture spec that sleeps 20 s inside the child Playwright process so the run stays active
 const SPEC = `const { test } = require(${PW});\ntest('long running @smoke', async () => { await new Promise((r) => setTimeout(r, 20000)); });\n`;
 
 const playwrightProcesses = (root) => execSync('ps -ax -o command=', { encoding: 'utf8' })
@@ -30,7 +31,9 @@ describe('concurrent POST /api/run and /api/ui on a cold cache', () => {
   const state = async () => (await fetch(`${harness.url}/api/state`)).json();
 
   async function waitNoProcess(timeoutMs = 20000) {
+    // clock-ok: deadline for a bounded wait until real Playwright processes exit
     const end = Date.now() + timeoutMs;
+    // clock-ok: deadline check of the same bounded wait on real processes
     while (Date.now() < end) { if (playwrightProcesses(root).length === 0 && !(await state()).activeRun) return true; await sleep(200); }
     return false;
   }
@@ -59,9 +62,11 @@ describe('concurrent POST /api/run and /api/ui on a cold cache', () => {
     // new server = cold cache again
     await harness.stop();
     harness = await startDashboardHarness(root);
+    // clock-ok: elapsed time is only reported in the failure message
     const started = Date.now();
     const results = await Promise.all([1, 2, 3].map(() => post('/api/run', BODY)));
     const statuses = results.map((r) => r.status).sort();
+    // clock-ok: elapsed time is only reported in the failure message
     assert.deepEqual(statuses, [202, 409, 409], `statuses ${statuses} after ${Date.now() - started} ms`);
     await sleep(1500);
     assert.equal(playwrightProcesses(root).length, 1, playwrightProcesses(root).join('\n'));

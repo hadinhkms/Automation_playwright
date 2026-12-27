@@ -40,6 +40,7 @@ describe('POST /api/run options (script picker 1a)', () => {
   let fixture; let harness; let root;
   const run = (body) => fetch(`${harness.url}/api/run`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   const state = async () => (await fetch(`${harness.url}/api/state`)).json();
+  // flaky-allow: bounded poll (20 s ceiling) until the real run finishes; throws on timeout
   const idle = async () => { for (let i = 0; i < 100; i += 1) { if (!(await state()).activeRun) return; await new Promise((r) => setTimeout(r, 200)); } throw new Error('run did not finish'); };
   const bad = async (body, pattern) => {
     const res = await run(body);

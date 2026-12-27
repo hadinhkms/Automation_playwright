@@ -50,6 +50,7 @@ describe('update-framework loader: missing child module is not masked as 501', (
       let up = false;
       for (let i = 0; i < 50 && !up; i += 1) {
         up = await fetch(`http://127.0.0.1:${port}/api/health`).then((r) => r.ok, () => false);
+        // flaky-allow: bounded poll until the real packaged server answers; no fake clock for a spawned process
         if (!up) await new Promise((r) => setTimeout(r, 200));
       }
       assert.ok(up, 'server did not start');

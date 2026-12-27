@@ -66,6 +66,7 @@ function writeFixture() {
 
 describe('GET /api/config specProjects equals playwright --list', () => {
   let fixture; let harness;
+  // clock-ok: measures real /api/config latency; callers assert generous upper bounds
   const config = async () => { const t = Date.now(); const body = await (await fetch(`${harness.url}/api/config`)).json(); return { body, ms: Date.now() - t }; };
   before(async () => { fixture = writeFixture(); harness = await startDashboardHarness(fixture.rootPath); });
   after(async () => { if (harness) await harness.stop(); if (fixture) fixture.cleanup(); });
@@ -118,22 +119,27 @@ describe('estimate flag when playwright --list cannot answer', () => {
 
   test('a config that hangs only while listing, past the timeout, answers quickly with source "estimate"', async () => {
     fixture = writeFixture();
+    // clock-ok: generated config busy-waits 6 s to simulate a slow `--list`; runs in a child process
     fs.writeFileSync(path.join(fixture.rootPath, 'playwright.config.js'), `if (process.argv.includes('--list')) { const t = Date.now(); while (Date.now() - t < 6000) {} }\n${CONFIG}`);
     process.env.DASHBOARD_SPEC_LIST_TIMEOUT_MS = '600';
     try { harness = await startDashboardHarness(fixture.rootPath); } finally { delete process.env.DASHBOARD_SPEC_LIST_TIMEOUT_MS; }
+    // clock-ok: start of a real latency assertion: the endpoint must not block on the slow `--list`
     const started = Date.now();
     const res = await fetch(`${harness.url}/api/config`);
     assert.equal(res.status, 200);
     const body = await res.json();
     assert.equal(body.specProjectsSource, 'estimate');
+    // clock-ok: real latency assertion with a generous bound (5 s)
     assert.ok(Date.now() - started < 5000);
     assert.ok(Array.isArray(body.specs) && body.specs.length === Object.keys(FILES).length);
   });
 
   test('the estimate is cached for a short time: a second call does not spawn --list again', async () => {
+    // clock-ok: start of a real latency assertion for the cached call
     const started = Date.now();
     const body = await (await fetch(`${harness.url}/api/config`)).json();
     assert.equal(body.specProjectsSource, 'estimate');
+    // clock-ok: real latency assertion: the cached call must be fast (< 400 ms)
     assert.ok(Date.now() - started < 400, `second call took ${Date.now() - started} ms`);
   });
 });
@@ -147,10 +153,12 @@ describe('a workspace without playwright.config.*', () => {
     fs.mkdirSync(path.join(fixture.rootPath, 'tests'), { recursive: true });
     fs.writeFileSync(path.join(fixture.rootPath, 'tests/x.spec.js'), '');
     for (let i = 0; i < 3; i += 1) {
+      // clock-ok: start of a real latency assertion for repeated cached calls
       const started = Date.now();
       const body = await (await fetch(`${harness.url}/api/config`)).json();
       assert.equal(body.specProjectsSource, 'none');
       assert.deepEqual(body.specProjects['tests/x.spec.js'], []);
+      // clock-ok: real latency assertion: each cached call must be fast (< 300 ms)
       assert.ok(Date.now() - started < 300, `call ${i} took ${Date.now() - started} ms`);
     }
   });
@@ -192,9 +200,11 @@ describe('Q3: stderr of the listing process is drained', () => {
   after(async () => { if (harness) await harness.stop(); if (fixture) fixture.cleanup(); });
 
   test('a config writing 400 KB to stderr still answers fast with Playwright data', async () => {
+    // clock-ok: start of a real latency assertion with a generous bound
     const started = Date.now();
     const body = await cfg(harness);
     assert.equal(body.specProjectsSource, 'playwright');
+    // clock-ok: real latency assertion with a generous bound (5 s)
     assert.ok(Date.now() - started < 5000, `took ${Date.now() - started} ms`);
     assert.deepEqual(body.specProjects['tests/e2e/desktop/m.spec.js'], ['Desktop Smoke Tests']);
   });
@@ -215,6 +225,7 @@ describe('Q5: a safety TTL catches changes to files the cache key cannot see', (
   test('after the TTL the map follows a change in a helper file that neither mtime key covers', async () => {
     assert.deepEqual((await cfg(harness)).specProjects['tests/e2e/desktop/h.spec.js'], ['Desktop Smoke Tests']);
     writeAt(fixture.rootPath, 'tests/helper.js', "module.exports = { tag: '@e2e' };\n");
+    // flaky-allow: must outlast the 1.5 s DASHBOARD_SPEC_LIST_TTL_MS set for this harness (the code under test reads the wall clock); no injectable clock
     await new Promise((r) => setTimeout(r, 1800));
     assert.deepEqual((await cfg(harness)).specProjects['tests/e2e/desktop/h.spec.js'], ['Desktop Regression Tests']);
   });
