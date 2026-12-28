@@ -1,7 +1,7 @@
 {
   "version": "2.6.0",
-  "hub_commit": "e0e9ab3bf341f70f750ba1ad0d08e5e953fea48d",
-  "installed_at": "2026-12-27T17:29:09.781969+00:00",
+  "hub_commit": "79aa2b991f98fd2f562c4ed805d3b8caa2252635",
+  "installed_at": "2026-12-28T14:44:37.088541+00:00",
   "managed_files": [
     ".ai/learning/candidates.md",
     ".ai/knowledge/manifest.json",
