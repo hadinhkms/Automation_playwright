@@ -1,0 +1,18 @@
+{
+  "frontend": {
+    "dynamicImports": [
+      {
+        "file": "core/utils/localExtensions.js",
+        "reason": "Optional project override core/local/<name>.local.js, loaded only if the file exists and excluded from Hub sync; both current callers pass a literal name (the function does not check it)"
+      },
+      {
+        "file": "core/fixtures/pagesFactory.js",
+        "reason": "Lazy Page Object loader: resolves pages/**/<Name>Page.js at run time under pageObjectsRoot, QA_PROJECT_ROOT or the working directory, and rejects files whose real path leaves that pages folder"
+      },
+      {
+        "file": "core/fixtures/custom/index.js",
+        "reason": "Plugin loader: requires every .js file except index.js directly in fixtures/custom, core/fixtures/custom and its own folder; if a given root has neither subfolder it loads that directory itself, which may be outside the project"
+      }
+    ]
+  }
+}
