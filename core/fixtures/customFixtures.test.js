@@ -2,6 +2,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('path');
 const fs = require('fs');
+const os = require('os');
+const { spawnSync } = require('child_process');
 const { CleanupRegistry, cleanupQueueFixture } = require('./cleanupRegistry');
 const { loadCustomFixtures } = require('./custom');
 
@@ -114,3 +116,68 @@ test('cleanupQueueFixture respects testInfo.status to avoid false positive when 
 
   assert.equal(cleanupRun, true);
 });
+
+// Chạy loader trong tiến trình con thật: lần nạp mặc định xảy ra ngay lúc require, phụ thuộc cwd.
+const LOADER_PATH = path.join(__dirname, 'custom', 'index.js');
+
+function withTempDir(run) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'qa-custom-fixtures-'));
+  try {
+    run(dir);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+// File .js ghi dấu vết `<file>.loaded` khi bị require, đồng thời export một fixture.
+function writeFixture(dir, fileName, fixtureName) {
+  fs.mkdirSync(dir, { recursive: true });
+  const file = path.join(dir, fileName);
+  fs.writeFileSync(file, `require('fs').writeFileSync(__filename + '.loaded', '');
+module.exports = { ${fixtureName}: async ({}, use) => { await use(1); } };
+`, 'utf8');
+  return `${file}.loaded`;
+}
+
+function loadInChild(cwd, explicitDir) {
+  const expression = explicitDir === undefined
+    ? 'loader.customFixtures'
+    : `loader.loadCustomFixtures(${JSON.stringify(explicitDir)})`;
+  const script = `const loader = require(${JSON.stringify(LOADER_PATH)});
+process.stdout.write(JSON.stringify(Object.keys(${expression})));`;
+  const result = spawnSync(process.execPath, ['-e', script], { cwd, encoding: 'utf8' });
+  assert.equal(result.status, 0, result.stderr);
+  return JSON.parse(result.stdout);
+}
+
+test('require loader từ cwd không có fixtures/custom: không nạp .js lạc trong cwd', () => {
+  withTempDir((dir) => {
+    const marker = writeFixture(dir, 'stray.js', 'strayFixture');
+    const names = loadInChild(dir);
+    assert.equal(fs.existsSync(marker), false, 'stray.js trong cwd đã bị require');
+    assert.equal(names.includes('strayFixture'), false);
+    assert.ok(names.includes('ephemeralUser'), 'dự phòng quét __dirname phải còn hoạt động');
+  });
+});
+
+test('thư mục độc lập được truyền tường minh vẫn được quét chính nó', () => {
+  withTempDir((dir) => {
+    const standalone = path.join(dir, 'standalone');
+    const marker = writeFixture(standalone, 'explicit.fixture.js', 'explicitFixture');
+    const names = loadInChild(dir, standalone);
+    assert.equal(fs.existsSync(marker), true);
+    assert.ok(names.includes('explicitFixture'));
+  });
+});
+
+for (const folder of [['fixtures', 'custom'], ['core', 'fixtures', 'custom']]) {
+  test(`cwd có ${folder.join('/')} vẫn được nạp mặc định`, () => {
+    withTempDir((dir) => {
+      writeFixture(path.join(dir, ...folder), 'project.fixture.js', 'projectFixture');
+      const stray = writeFixture(dir, 'stray.js', 'strayFixture');
+      const names = loadInChild(dir);
+      assert.ok(names.includes('projectFixture'));
+      assert.equal(fs.existsSync(stray), false);
+    });
+  });
+}

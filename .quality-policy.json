@@ -11,7 +11,7 @@
       },
       {
         "file": "core/fixtures/custom/index.js",
-        "reason": "Plugin loader: requires every .js file except index.js directly in fixtures/custom, core/fixtures/custom and its own folder; if a given root has neither subfolder it loads that directory itself, which may be outside the project"
+        "reason": "Plugin loader: requires every .js file except index.js directly in fixtures/custom, core/fixtures/custom and its own folder; only an explicitly passed directory with neither subfolder is loaded itself (may be outside the project), never the default working directory"
       }
     ]
   }

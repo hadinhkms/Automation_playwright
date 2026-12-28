@@ -11,10 +11,14 @@ const { RESERVED_FIXTURE_NAMES } = require('../reservedFixtureNames');
  * 1. Ưu tiên 1 (Consumer-owned): fixtures/custom/*.fixture.js
  * 2. Ưu tiên 2 (Legacy engine fallback): core/fixtures/custom/*.fixture.js
  *
- * @param {string} [customDirOrRootDir]
+ * @param {string} [customDirOrRootDir] Gốc dự án hoặc thư mục fixture. Bỏ trống: dùng process.cwd() làm
+ *   gốc và chỉ quét các thư mục fixture ở trên (kèm thư mục của loader), không bao giờ quét chính cwd.
+ *   Truyền tường minh một thư mục không có các thư mục đó: quét chính thư mục ấy.
  * @returns {Record<string, any>}
  */
-function loadCustomFixtures(customDirOrRootDir = process.cwd()) {
+function loadCustomFixtures(customDirOrRootDir) {
+  const isDefaultRoot = customDirOrRootDir === undefined;
+  if (isDefaultRoot) customDirOrRootDir = process.cwd();
   const fixtures = {};
   const originFiles = new Map(); // key -> filePath để phát hiện conflict
 
@@ -88,7 +92,7 @@ function loadCustomFixtures(customDirOrRootDir = process.cwd()) {
       if (fs.existsSync(canonicalDir) || fs.existsSync(legacyDir)) {
         scanDir(canonicalDir, true);
         scanDir(legacyDir, false);
-      } else {
+      } else if (!isDefaultRoot) {
         // Thư mục fixture độc lập (vd. thư mục tạm của test): quét chính nó.
         // Không quét gốc dự án, nếu không mọi file .js ở gốc (playwright.config.js...) bị nạp như fixture.
         scanDir(customDirOrRootDir, true);
